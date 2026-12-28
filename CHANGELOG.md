@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-28
+
+### Added
+
+- Initial public release of od-team-hub: team accounts and roles, invitation flow, shared/restricted projects with member permissions.
+- Team design workspace, page history with restore, component-level collaboration and locks.
+- Design catalog binding and review workflow.
+- File management with trash, audit trail and controlled asset uploads.
+- Interactive preview publishing, sandboxed preview serving and launch tickets.
+- SSH/MCP gateway for device keys and local CLI tools, plus provisioned account sync.
+- Personal model settings with browser-direct and server-relayed provider access.
+- Open-source project governance: README, CONTRIBUTING, AGENTS.md, project skills, workflows, CI, release workflow and public-tree check.
