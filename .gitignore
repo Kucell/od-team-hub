@@ -1,0 +1,17 @@
+node_modules
+.test-tmp/
+state/
+stage/
+*.sqlite*
+*.key
+*.env
+*.tgz
+.DS_Store
+*.crt
+*.pem
+*.pfx
+*.p12
+.env.*
+*.zip
+*.log
+__pycache__/

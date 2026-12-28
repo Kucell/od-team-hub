@@ -1,0 +1,19 @@
+{
+  "name": "od-team-hub",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Team collaboration console for OpenDesign: members, device keys, design pages, reviews and local CLI bridge.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test policy.test.js tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "parse5": "8.0.0",
+    "ssh2": "1.17.0",
+    "zod": "4.6.7"
+  }
+}

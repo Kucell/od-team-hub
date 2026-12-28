@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>团队接入指南 · od-team-hub</title>
+<link rel="stylesheet" href="/guide/style.css">
+<script defer src="/vendor/lucide.min.js"></script>
+<script defer src="/guide.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="/"><span><i data-lucide="layers"></i></span>od-team-hub</a>
+  <span class="label">团队文档</span>
+  <a class="back" href="/">进入控制台 <i data-lucide="arrow-up-right"></i></a>
+</div></header>
+<div class="layout wrap">
+<nav class="contents" aria-label="接入步骤">
+  <strong>本页目录</strong>
+  <a href="#start"><i data-lucide="compass"></i>接入方式</a>
+  <a href="#agent"><i data-lucide="bot"></i>交给 Agent</a>
+  <a href="#account"><i data-lucide="user-round"></i>激活账号</a>
+  <a href="#team"><i data-lucide="users-round"></i>加入团队</a>
+  <a href="#project"><i data-lucide="panels-top-left"></i>打开设计</a>
+  <a href="#key"><i data-lucide="key-round"></i>绑定 SSH 密钥</a>
+  <a href="#mcp"><i data-lucide="unplug"></i>配置 MCP</a>
+  <a href="#studio"><i data-lucide="terminal"></i>连接本机 CLI</a>
+  <a href="#help"><i data-lucide="circle-help"></i>常见问题</a>
+</nav>
+<main data-guide>
+<section id="start">
+  <h1>团队接入指南</h1>
+  <p class="lead">先用邀请链接激活账号，再根据你的工作方式选择下一步。</p>
+  <div class="paths">
+    <a href="#account"><i data-lucide="panels-top-left"></i><b>在浏览器里协作</b><span>加入团队、打开项目和编辑页面</span><em>无需安装工具 <i data-lucide="arrow-down"></i></em></a>
+    <a href="#mcp"><i data-lucide="unplug"></i><b>从开发工具访问项目</b><span>让 Codex、Cursor 等读写团队文件</span><em>配置 MCP <i data-lucide="arrow-down"></i></em></a>
+    <a href="#studio"><i data-lucide="terminal"></i><b>在 Studio 用本机 CLI</b><span>用自己的订阅在网页里发起设计</span><em>启动连接器 <i data-lucide="arrow-down"></i></em></a>
+  </div>
+  <details class="identity"><summary><i data-lucide="shield-check"></i>本站地址与指纹 <code>{{HOST}}</code></summary>
+    <p>首次访问，请通过可信渠道向管理员核对这两项指纹。浏览器提示不安全或主机指纹变更时，先停止登录，核实后再继续。</p>
+    <dl><dt>控制台</dt><dd><a href="/">{{ORIGIN}}/</a></dd><dt>HTTPS 证书</dt><dd><code>{{TLS_FP}}</code></dd>
+    <dt>SSH 入口</dt><dd><code>open-design@{{HOST}} · {{SSH_PORT}}</code></dd><dt>SSH 主机</dt><dd><code>{{SSH_FP}}</code></dd></dl>
+  </details>
+</section>
+<section id="agent" class="assist">
+  <div><h2><i data-lucide="bot"></i>让 Agent 帮你接入</h2>
+  <p>把说明粘贴给电脑上的 Agent，再告诉它要用的工具和团队。它会检查环境、协助注册、配置工具并验证连接。</p>
+  <p class="small">密码由本人填写，公钥由管理员审批。不要把邀请链接、私钥或 API Key 发给 Agent。</p></div>
+  <div class="actions">
+    <button data-copy-llm class="primary"><i data-lucide="copy"></i>复制 LLM.md</button>
+    <a href="/LLM.md" target="_blank" rel="noopener noreferrer">查看原文 <i data-lucide="arrow-up-right"></i></a>
+    <a href="/LLM.md" download="LLM.md">下载文件 <i data-lucide="download"></i></a>
+  </div>
+</section>
+<p class="note">下方是示例账号的操作截图，点图可放大。地址、指纹和命令请以你登录的控制台为准。</p>
+<section id="account" class="step">
+  <h2><span>01</span>激活账号</h2>
+  <div class="pair">
+    <div>
+      <h3>第一次使用</h3>
+      <ol><li>请平台管理员在「成员管理 → 邀请成员」填写邮箱。管理员同时管理目标团队时，可选择该团队，设置姓名和角色，私下发给你一条联合邀请链接。</li>
+      <li>在团队局域网内打开链接，核对站点和证书。看到「激活团队账号」后，设置至少 8 位的独立密码。</li>
+      <li>再次输入密码，点「激活账号」。左下角出现你的邮箱，左上角显示「我的空间」，即已完成。</li></ol>
+      <h3>已经激活</h3>
+      <p>直接到<a href="/">团队控制台</a>用受邀邮箱和密码登录。不同站点的账号和项目各自独立。</p>
+      <p class="small">注册链接一次有效，24 小时后失效。过期或误关页面时，请从原消息重新打开有效链接，或请管理员补发。</p>
+    </div>
+    <figure><button type="button" aria-label="放大查看激活团队账号的密码和确认密码输入框"><img loading="lazy" src="/guide/activate.png" alt="激活团队账号的密码和确认密码输入框"><i data-lucide="expand"></i></button><figcaption>从注册链接进入后，只需设置两次密码。</figcaption></figure>
+  </div>
+</section>
+<section id="team" class="step">
+  <h2><span>02</span>加入团队</h2>
+  <p>使用联合邀请链接激活后会出现团队确认框。核对团队名和角色，点击「确认加入」。仅注册平台账号时，默认进入个人空间。</p>
+  <ol><li>已有账号可请团队负责人或团队管理员在「团队成员 → 邀请成员」输入你的邮箱。</li><li>使用受邀账号打开团队链接，或在「团队邀请」中点「接受」，核对后确认加入。</li></ol>
+  <figure><button type="button" aria-label="放大查看团队邀请列表中的接受按钮"><img loading="lazy" src="/guide/invite.png" alt="团队邀请列表中的接受按钮"><i data-lucide="expand"></i></button><figcaption>团队邀请也在 24 小时后过期。只收到团队邀请的新成员仍需先激活平台账号。</figcaption></figure>
+</section>
+<section id="project" class="step">
+  <h2><span>03</span>打开设计</h2>
+  <p>在「空间项目」找到项目，先看「我的权限」。如果只有查看权限，请联系负责人调整。看不到受限项目时，需要项目负责人单独授权。</p>
+  <figure><button type="button" aria-label="放大查看空间项目中的团队设计页、原版 Studio 和版本记录入口"><img loading="lazy" src="/guide/projects.png" alt="空间项目中的团队设计页、原版 Studio 和版本记录入口"><i data-lucide="expand"></i></button><figcaption>先选对工作空间，再从同一行打开所需入口。</figcaption></figure>
+  <dl><dt>团队设计页</dt><dd>协作编辑 HTML 页面。多人同页时各自编辑不同组件，必要时加锁。遇到版本冲突先读取最新内容再合并。</dd>
+  <dt>原版 Studio</dt><dd>浏览器中的画布、代码和 AI 对话。可选个人模型，也可连接本机 Codex 或 Claude Code。</dd>
+  <dt>版本记录</dt><dd>查看谁在何时修改了页面，比较版本和组件差异。恢复前先与其他编辑者确认。</dd></dl>
+  <div class="done"><i data-lucide="circle-check"></i>只用浏览器的成员，接入到这里就完成了。</div>
+</section>
+<section id="key" class="step">
+  <h2><span>04</span>绑定 SSH 密钥</h2>
+  <p>使用 MCP 或本机 CLI 时才需要这一步。每台电脑分别登记，装有开发工具的系统里要能运行 OpenSSH。已有匹配的「已授权」设备，直接跳到<a href="#mcp">配置 MCP</a>或<a href="#studio">连接本机 CLI</a>。</p>
+  <h3>在本机准备 Ed25519 密钥</h3>
+  <p>如果已有专用密钥，保留原文件。下面的命令只用于新建密钥，若提示覆盖已有文件，请选否并改用其他文件名。请在本机设置密钥口令。</p>
+  <div class="command"><b>macOS · Linux · WSL</b><button data-copy-code><i data-lucide="copy"></i>复制</button>
+<pre><code>mkdir -p "$HOME/.ssh" &amp;&amp; ssh-keygen -t ed25519 -f "$HOME/.ssh/od_team_ed25519" -C "od-team-hub"</code></pre></div>
+  <div class="command"><b>Windows PowerShell</b><button data-copy-code><i data-lucide="copy"></i>复制</button>
+<pre><code>New-Item -ItemType Directory -Force -Path "$HOME\.ssh" | Out-Null
+ssh-keygen.exe -t ed25519 -f "$HOME\.ssh\od_team_ed25519" -C "od-team-hub"</code></pre></div>
+  <div class="pair"><div>
+    <h3>上传公钥，验证持有权</h3>
+    <ol><li>打开「我的密钥 → 添加公钥」。填写设备名称，选择 <code>od_team_ed25519.pub</code>，点「登记并验证」。</li>
+    <li>在自己的终端执行弹窗中的命令，将 <code>-i</code> 后的路径改为刚才的私钥路径，去掉 <code>.pub</code>。首次连接先核对<a href="#start">SSH 主机指纹</a>。</li>
+    <li>回到网页点「检查验证状态」。一次性命令 10 分钟有效，失效后从「详情」重新发起验证。</li>
+    <li>「待审批」时，请另一位平台管理员在「SSH 密钥」核对公钥指纹并审批。</li></ol>
+    <p class="small">只有 .pub 文件可以上传。私钥和验证命令都留在本人电脑上。</p>
+  </div><figure><button type="button" aria-label="放大查看添加 SSH 公钥对话框"><img loading="lazy" src="/guide/key.png" alt="添加 SSH 公钥对话框"><i data-lucide="expand"></i></button><figcaption>为设备取一个容易识别的名称。</figcaption></figure></div>
+  <figure><button type="button" aria-label="放大查看我的密钥列表中的已授权状态"><img loading="lazy" src="/guide/approval.png" alt="我的密钥列表中的已授权状态"><i data-lucide="expand"></i></button><figcaption>状态变成「已授权」后，再配置客户端。</figcaption></figure>
+</section>
+<section id="mcp" class="step">
+  <h2><span>05</span>从开发工具访问项目</h2>
+  <div class="pair"><div>
+  <p>先<a href="#key">绑定设备</a>，然后进入「MCP 配置」。选择开发工具和授权设备，填写本机私钥路径。加密私钥请先载入本机 SSH 代理。</p>
+  <h3>Codex / Claude Code</h3>
+  <p>在终端执行页面下方「从本机访问项目 · MCP 注册命令」。用 <code>codex mcp list</code> 或 <code>claude mcp list</code> 检查，再重载客户端。</p>
+  <h3>Cursor / TRAE / CodeBuddy 等</h3>
+  <p>按页面提示合并生成的配置，保留其他服务。已有同名 <code>open-design</code> 时先核对目标地址，避免覆盖另一站点。</p>
+  <h3>怎样确认连上了？</h3>
+  <p>在开发工具里向 Agent 发送下面的只读任务。能列出自己的工作空间才表示认证成功。</p>
+  </div><figure><button type="button" aria-label="放大查看以 Cursor 为例的设备、私钥路径和本地 MCP 配置"><img loading="lazy" src="/guide/mcp.png" alt="以 Cursor 为例的设备、私钥路径和本地 MCP 配置"><i data-lucide="expand"></i></button><figcaption>示例地址不可直接使用，请复制本人页面中的完整配置。</figcaption></figure></div>
+  <div class="command"><b>发给已配置 MCP 的 Agent</b><button data-copy-code><i data-lucide="copy"></i>复制</button>
+  <pre><code>请用 open-design 的 list_workspaces 列出我的工作空间，再用 list_projects 列出我指定团队的项目和权限。只读验证，不修改文件。</code></pre></div>
+</section>
+<section id="studio" class="step">
+  <h2><span>06</span>在 Studio 连接本机 CLI</h2>
+  <p>这一项和上一步可以单独使用。需要<a href="#key">已授权的密钥</a>、Node.js 22 以上、OpenSSH 和已用本人账号登录的 Codex 或 Claude Code。</p>
+  <ol><li>进入「MCP 配置」，选择 Codex 或 Claude Code、授权设备和私钥路径，点「下载连接器」。</li>
+  <li>在下载目录执行上方以 <code>node design-client.mjs</code> 开头的命令，保持终端开启。下方的 MCP 注册命令用于另一个方向。</li>
+  <li>重新打开项目的「原版 Studio」，从「模型与提供商 → 本机 CLI」重新扫描并选择本人设备。设备在线说明连接器已接通。</li></ol>
+  <figure><button type="button" aria-label="放大查看Codex 本机连接器与 MCP 注册命令的位置"><img loading="lazy" src="/guide/connector.png" alt="Codex 本机连接器与 MCP 注册命令的位置"><i data-lucide="expand"></i></button><figcaption>在 Studio 里调用本机 CLI 用上方命令，在开发工具里操作项目用下方命令。</figcaption></figure>
+  <p>提交设计任务时，在本机核对内容并输入终端确认码。模型调用可能消耗个人额度。按 <code>Ctrl+C</code> 断开连接器。</p>
+  <p class="small">使用 API Key 时，可在 Studio 的「个人模型设置」中自行填写。确认测试可能产生费用，请勿把密钥发给他人。</p>
+</section>
+<section id="help" class="step">
+  <h2>常见问题</h2>
+  <details><summary>为什么打开链接后只有登录框？</summary><p>普通站点地址只显示登录框。新用户要打开管理员私发的完整注册链接，团队邀请链接则要求先用已注册的账号登录。不要截断链接尾部，也不要把链接贴到群聊里。</p></details>
+  <details><summary>为什么浏览器提示连接不安全？</summary><p>内网站点可能使用自签证书。先通过独立可信渠道与管理员核对证书指纹，按组织要求设置信任。若仍告警，请停止操作，联系管理员处理。不要跳过证书或 SSH 主机校验。</p></details>
+  <details><summary>加入团队后看不到项目怎么办？</summary><p>确认左上角选择了正确的团队，检查账号邮箱和邀请状态。团队共享项目按角色显示，受限项目需额外授权。平台管理员也需要团队成员资格。</p></details>
+  <details><summary>MCP 显示已注册，却无法列出空间？</summary><p>依次核对「已授权」状态、私钥路径、SSH 代理、主机指纹和端口 {{SSH_PORT}}。Windows 与 WSL 的密钥路径、SSH 代理各自独立。配置修改后请重启对应客户端或新开会话。</p></details>
+  <details><summary>Agent 能替我完成哪些操作？</summary><p>能控制浏览器和终端的 Agent 可按 <a href="/LLM.md">LLM.md</a> 检查环境、协助登记公钥、合并配置并只读验收。密码、密钥口令、首次信任、审批及付费操作均需本人或管理员参与。</p></details>
+</section>
+<footer><span>od-team-hub · 团队接入指南</span><a href="#start">返回顶部 ↑</a></footer>
+</main>
+</div>
+<div id="toast" role="status" hidden></div>
+<dialog id="preview" aria-label="截图预览"><div><span></span><button type="button" aria-label="关闭预览"><i data-lucide="x"></i></button></div><img alt=""></dialog>
+</body>
+</html>
