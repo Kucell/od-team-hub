@@ -35,8 +35,8 @@ const rules = [
   {name: 'private IPv4 literal', re: /(?<![\d.])(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})(?![\d.])/},
 ];
 
-const ipAllowlist = new Set(['tests/model-relay.test.mjs', 'tests/preview-http.test.mjs']);
-const keyAllowlist = new Set(['tests/client-config.test.mjs']);
+const ipAllowlist = new Set(['tests/unit/model/model-relay.test.mjs', 'tests/unit/preview/preview-http.test.mjs']);
+const keyAllowlist = new Set(['tests/unit/gateway/client-config.test.mjs']);
 const bannedExtensions = new Set(['.sqlite', '.sqlite3', '.db', '.pem', '.key', '.crt', '.p12', '.pfx', '.log', '.zip', '.tgz']);
 const extra = (process.env.PUBLIC_TREE_DENYLIST || '')
   .split(',').map(s => s.trim()).filter(Boolean).map(term => ({name: 'denylist: ' + term, re: new RegExp(term, 'i')}));

@@ -8,8 +8,8 @@
     "node": ">=24"
   },
   "scripts": {
-    "start": "node server.mjs",
-    "test": "node --test policy.test.js tests/*.test.mjs",
+    "start": "node src/server.mjs",
+    "test": "node --test \"tests/unit/**/*.test.mjs\" \"tests/unit/**/*.test.js\"",
     "check:public": "node .agents/skills/release/scripts/check-public-tree.mjs"
   },
   "dependencies": {

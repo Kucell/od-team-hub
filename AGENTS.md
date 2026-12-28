@@ -6,12 +6,22 @@ Guidance for AI coding agents working in `od-team-hub`. Read this file, `CONTRIB
 
 od-team-hub is a self-hosted team collaboration console for OpenDesign. It is a Node.js 24 ESM service with:
 
-- an HTTPS controller and static console (`server.mjs`, `api.mjs`, `team.js`, `app.js`, `style.css`),
-- a built-in SQLite store using `node:sqlite` (`store.mjs`),
-- an SSH/MCP gateway for member devices and local CLI tools (`gateway.mjs`, `design-client.mjs`),
-- project, file, version, component, design-page and review services (`projects.mjs`, `file-ops.mjs`, `revisions.mjs`, `components.mjs`, `design-pages.mjs`, `design-reviews.mjs`),
-- interactive preview publishing and sandboxed serving (`preview.mjs`, `preview-store.mjs`, `preview-shell.mjs`, `preview-upload.mjs`),
-- account provisioning and workspace permissions (`provisioning.mjs`, `workspaces.mjs`).
+- an HTTPS controller and static console (`src/server.mjs`, `src/api.mjs`, `web/team.js`, `web/app.js`, `web/style.css`),
+- a built-in SQLite store using `node:sqlite` (`src/store.mjs`),
+- an SSH/MCP gateway for member devices and local CLI tools (`src/gateway.mjs`, `src/design-client.mjs`),
+- project, file, version, component, design-page and review services (`src/projects.mjs`, `src/file-ops.mjs`, `src/revisions.mjs`, `src/components.mjs`, `src/design-pages.mjs`, `src/design-reviews.mjs`),
+- interactive preview publishing and sandboxed serving (`src/preview.mjs`, `src/preview-store.mjs`, `src/preview-shell.mjs`, `src/preview-upload.mjs`),
+- account provisioning and workspace permissions (`src/provisioning.mjs`, `src/workspaces.mjs`).
+
+## Repository layout
+
+- `src/` — server modules (`.mjs`) and the browser-facing connector `src/design-client.mjs`.
+- `web/` — static console assets, browser scripts and the onboarding `web/guide/` bundle.
+- `scripts/` — operator scripts such as `scripts/import-team.mjs`.
+- `tests/unit/<domain>/` — unit tests grouped by design unit (`accounts`, `components`, `deploy`, `design`, `gateway`, `history`, `model`, `policy`, `preview`, `projects`, `studio`, `ui`, `workspaces`).
+- `tests/fixtures/` — shared test fixtures.
+- `docs/` — additional documentation such as `docs/LLM.md`.
+- `.agents/` — project skills and workflows; `.github/` — CI and release workflows.
 
 ## Open-source rules
 
@@ -26,8 +36,8 @@ od-team-hub is a self-hosted team collaboration console for OpenDesign. It is a 
 1. Check the working tree and current branch (`git status -sb`). Never discard existing local work.
 2. Use `npm ci --ignore-scripts --omit=optional` when `node_modules` is missing, then run `npm test` to confirm a clean baseline.
 3. Make the smallest change that satisfies the request. Reuse existing helpers (`check()`, `hash()`, `secret()`, `safePath()`, `filePath()`, `regions()`) instead of adding parallel utilities.
-4. Add or update tests under `tests/*.test.mjs` (or `policy.test.js`) for behavior changes and regressions. Tests use `node:test`, `node:assert/strict` and temporary directories under `.test-tmp/` (already ignored).
-5. Run `npm test` and `npm run check:public`. Both must pass before a commit.
+4. Add or update tests under the matching `tests/unit/<domain>/` directory for behavior changes and regressions. Tests use `node:test`, `node:assert/strict` and temporary directories under `.test-tmp/` (already ignored).
+5. Run `npm test` and `npm run check:public`. Both must pass before a commit. To iterate on one design unit, run `npm test -- tests/unit/<domain>`.
 6. Commit with a Conventional Commit message and sign-off, then open a pull request that describes motivation, behavior, and verification.
 
 ## Code conventions

@@ -35,14 +35,14 @@ npm test
 准备数据目录与首位管理员：
 
 ```bash
-TEAM_DATA=./state node server.mjs init
-TEAM_DATA=./state node server.mjs bootstrap admin@example.com
+TEAM_DATA=./state node src/server.mjs init
+TEAM_DATA=./state node src/server.mjs bootstrap admin@example.com
 ```
 
 `bootstrap` 会打印首位管理员的一次性邀请链接。启动服务：
 
 ```bash
-TEAM_DATA=./state TEAM_HOST=127.0.0.1 TEAM_PORT=7457 TEAM_SSH_PORT=7458 node server.mjs
+TEAM_DATA=./state TEAM_HOST=127.0.0.1 TEAM_PORT=7457 TEAM_SSH_PORT=7458 node src/server.mjs
 ```
 
 控制台通过 HTTPS 提供在 `https://<TEAM_HOST>:<TEAM_PORT>/`。数据目录必须包含 `host`（SSH 主机密钥）以及 `tls.crt` / `tls.key`（TLS 证书与私钥），并保持私有权限（`0700`）。
@@ -64,19 +64,19 @@ od-team-hub 是单进程 Node.js 24 服务，包含浏览器界面，无构建�
 
 | 模块 | 职责 |
 | --- | --- |
-| `server.mjs` | HTTPS 服务、静态资源、进程初始化、后台清理。 |
-| `api.mjs` | 请求路由、认证、会话、限流、审计。 |
-| `store.mjs` | SQLite 表结构、通用辅助函数（`check`、`hash`、`secret`）、密码哈希。 |
-| `gateway.mjs` / `design-client.mjs` | SSH 服务、MCP 工具面、本机 CLI 桥接。 |
-| `projects.mjs` / `file-ops.mjs` | 项目树、文件、上传、回收站、目录关联。 |
-| `workspaces.mjs` / `provisioning.mjs` | 团队空间、项目权限、账号开通。 |
-| `revisions.mjs` / `components.mjs` | 页面快照、组件区域与锁。 |
-| `design-pages.mjs` / `design-reviews.mjs` | 设计目录绑定、评审提案与决策。 |
-| `preview.mjs` / `preview-store.mjs` / `preview-shell.mjs` | 交互预览发布、启动票据、沙箱化展示。 |
-| `context-assembly.mjs` / `product-taxonomy.mjs` | 模型提示上下文的有界装配与不可信数据包裹。 |
-| `studio.mjs` / `studio-bridge.js` | 内嵌 OpenDesign Studio 视图。 |
-| `team.js` / `app.js` / `history.js` / `style.css` | 浏览器控制台界面（简体中文文案）。 |
-| `guide/` / `guide.js` / `LLM.md` | 成员接入指南与 Agent 模板。 |
+| `src/server.mjs` | HTTPS 服务、静态资源、进程初始化、后台清理。 |
+| `src/api.mjs` | 请求路由、认证、会话、限流、审计。 |
+| `src/store.mjs` | SQLite 表结构、通用辅助函数（`check`、`hash`、`secret`）、密码哈希。 |
+| `src/gateway.mjs` / `src/design-client.mjs` | SSH 服务、MCP 工具面、本机 CLI 桥接。 |
+| `src/projects.mjs` / `src/file-ops.mjs` | 项目树、文件、上传、回收站、目录关联。 |
+| `src/workspaces.mjs` / `src/provisioning.mjs` | 团队空间、项目权限、账号开通。 |
+| `src/revisions.mjs` / `src/components.mjs` | 页面快照、组件区域与锁。 |
+| `src/design-pages.mjs` / `src/design-reviews.mjs` | 设计目录绑定、评审提案与决策。 |
+| `src/preview.mjs` / `src/preview-store.mjs` / `src/preview-shell.mjs` | 交互预览发布、启动票据、沙箱化展示。 |
+| `src/context-assembly.mjs` / `src/product-taxonomy.mjs` | 模型提示上下文的有界装配与不可信数据包裹。 |
+| `src/studio.mjs` / `web/studio-bridge.js` | 内嵌 OpenDesign Studio 视图。 |
+| `web/team.js` / `web/app.js` / `web/history.js` / `web/style.css` | 浏览器控制台界面（简体中文文案）。 |
+| `web/guide/` / `web/guide.js` / `docs/LLM.md` | 成员接入指南与 Agent 模板。 |
 
 ## 安全模型
 
@@ -121,7 +121,7 @@ npm test
 
 ## 文档
 
-- [LLM.md](LLM.md) — 控制台用于新成员与 AI Agent 的接入指南模板。
+- [docs/LLM.md](docs/LLM.md) — 控制台用于新成员与 AI Agent 的接入指南模板。
 - [CHANGELOG.md](CHANGELOG.md) — 发布历史。
 - [SECURITY.md](SECURITY.md) — 安全策略。
 - [CONTRIBUTING.md](CONTRIBUTING.md) — 贡献规则。

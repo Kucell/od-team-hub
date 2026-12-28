@@ -6,7 +6,23 @@ on:
   pull_request:
 
 jobs:
-  test:
+  unit:
+    name: unit (${{ matrix.unit }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        unit: [accounts, components, deploy, design, gateway, history, model, policy, preview, projects, studio, ui, workspaces]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --omit=optional
+      - run: node --test "tests/unit/${{ matrix.unit }}/*.test.mjs" "tests/unit/${{ matrix.unit }}/*.test.js"
+
+  public-tree:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,5 +31,4 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts --omit=optional
-      - run: npm test
       - run: npm run check:public

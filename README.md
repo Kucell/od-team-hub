@@ -35,14 +35,14 @@ npm test
 Prepare the data directory and initial administrator:
 
 ```bash
-TEAM_DATA=./state node server.mjs init
-TEAM_DATA=./state node server.mjs bootstrap admin@example.com
+TEAM_DATA=./state node src/server.mjs init
+TEAM_DATA=./state node src/server.mjs bootstrap admin@example.com
 ```
 
 `bootstrap` prints a one-time invite URL for the first admin account. Start the service:
 
 ```bash
-TEAM_DATA=./state TEAM_HOST=127.0.0.1 TEAM_PORT=7457 TEAM_SSH_PORT=7458 node server.mjs
+TEAM_DATA=./state TEAM_HOST=127.0.0.1 TEAM_PORT=7457 TEAM_SSH_PORT=7458 node src/server.mjs
 ```
 
 The console is served over HTTPS at `https://<TEAM_HOST>:<TEAM_PORT>/`. The data directory must contain `host` (SSH host key) and `tls.crt` / `tls.key` (TLS certificate and key); keep it private (`0700`).
@@ -64,19 +64,19 @@ od-team-hub is a single Node.js 24 process with a browser UI and no build step.
 
 | Module | Responsibility |
 | --- | --- |
-| `server.mjs` | HTTPS server, static assets, process setup, background cleanup. |
-| `api.mjs` | Request routing, authentication, sessions, rate limits, audit. |
-| `store.mjs` | SQLite schema, helpers (`check`, `hash`, `secret`), password hashing. |
-| `gateway.mjs` / `design-client.mjs` | SSH server, MCP tool surface, local CLI bridge. |
-| `projects.mjs` / `file-ops.mjs` | Project tree, files, uploads, trash, directory binding. |
-| `workspaces.mjs` / `provisioning.mjs` | Team spaces, project permissions, account provisioning. |
-| `revisions.mjs` / `components.mjs` | Page snapshots, component regions and locks. |
-| `design-pages.mjs` / `design-reviews.mjs` | Design catalog binding, review proposals and decisions. |
-| `preview.mjs` / `preview-store.mjs` / `preview-shell.mjs` | Interactive preview publish, launch tickets, sandboxed serving. |
-| `context-assembly.mjs` / `product-taxonomy.mjs` | Bounded project context for model prompts, untrusted-data wrapping. |
-| `studio.mjs` / `studio-bridge.js` | Embedded OpenDesign Studio view. |
-| `team.js` / `app.js` / `history.js` / `style.css` | Browser console UI (Simplified Chinese copy). |
-| `guide/` / `guide.js` / `LLM.md` | Member onboarding guide and agent template. |
+| `src/server.mjs` | HTTPS server, static assets, process setup, background cleanup. |
+| `src/api.mjs` | Request routing, authentication, sessions, rate limits, audit. |
+| `src/store.mjs` | SQLite schema, helpers (`check`, `hash`, `secret`), password hashing. |
+| `src/gateway.mjs` / `src/design-client.mjs` | SSH server, MCP tool surface, local CLI bridge. |
+| `src/projects.mjs` / `src/file-ops.mjs` | Project tree, files, uploads, trash, directory binding. |
+| `src/workspaces.mjs` / `src/provisioning.mjs` | Team spaces, project permissions, account provisioning. |
+| `src/revisions.mjs` / `src/components.mjs` | Page snapshots, component regions and locks. |
+| `src/design-pages.mjs` / `src/design-reviews.mjs` | Design catalog binding, review proposals and decisions. |
+| `src/preview.mjs` / `src/preview-store.mjs` / `src/preview-shell.mjs` | Interactive preview publish, launch tickets, sandboxed serving. |
+| `src/context-assembly.mjs` / `src/product-taxonomy.mjs` | Bounded project context for model prompts, untrusted-data wrapping. |
+| `src/studio.mjs` / `web/studio-bridge.js` | Embedded OpenDesign Studio view. |
+| `web/team.js` / `web/app.js` / `web/history.js` / `web/style.css` | Browser console UI (Simplified Chinese copy). |
+| `web/guide/` / `web/guide.js` / `docs/LLM.md` | Member onboarding guide and agent template. |
 
 ## Security model
 
@@ -121,7 +121,7 @@ Tests cover policy rules and the backend: identity, authorization, path validati
 
 ## Documentation
 
-- [LLM.md](LLM.md) — onboarding guide template used by the console for new members and AI agents.
+- [docs/LLM.md](docs/LLM.md) — onboarding guide template used by the console for new members and AI agents.
 - [CHANGELOG.md](CHANGELOG.md) — release history.
 - [SECURITY.md](SECURITY.md) — security policy.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — contribution rules.

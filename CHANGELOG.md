@@ -10,6 +10,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - Simplified Chinese README (`README.zh-CN.md`).
 
+### Changed
+
+- Repository layout reorganized by responsibility: server modules now live in `src/`, browser assets in `web/`, operator scripts in `scripts/`, documentation in `docs/`, and tests in `tests/unit/<domain>/` grouped by design unit with shared fixtures in `tests/fixtures/`.
+- CI runs one job per design unit (`accounts`, `components`, `deploy`, `design`, `gateway`, `history`, `model`, `policy`, `preview`, `projects`, `studio`, `ui`, `workspaces`) plus the public-tree check.
+- Start the service with `npm start` or `node src/server.mjs`.
+
 ## [1.0.0] - 2026-12-28
 
 ### Added

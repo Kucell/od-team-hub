@@ -25,7 +25,7 @@ Follow `.agents/workflows/release.md` step by step.
 
 ## Guard script
 
-`scripts/check-public-tree.mjs` (wired as `npm run check:public`) scans tracked files for:
+`.agents/skills/release/scripts/check-public-tree.mjs` (wired as `npm run check:public`) scans tracked files for:
 
 - PEM private key headers and common token formats (`gh*_`, `sk-`);
 - private IPv4 literals outside the allowlisted test fixtures;
