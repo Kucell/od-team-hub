@@ -127,4 +127,4 @@ Tests cover policy rules and the backend: identity, authorization, path validati
 
 ## License
 
-License is not finalized yet. A `LICENSE` file will be added together with the first tagged release.
+This project is licensed under the [MIT License](LICENSE).

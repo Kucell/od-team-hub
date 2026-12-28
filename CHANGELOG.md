@@ -18,3 +18,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - SSH/MCP gateway for device keys and local CLI tools, plus provisioned account sync.
 - Personal model settings with browser-direct and server-relayed provider access.
 - Open-source project governance: README, CONTRIBUTING, AGENTS.md, project skills, workflows, CI, release workflow and public-tree check.
+- Released under the MIT License.

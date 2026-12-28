@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "description": "Team collaboration console for OpenDesign: members, device keys, design pages, reviews and local CLI bridge.",
+  "license": "MIT",
   "engines": {
     "node": ">=24"
   },
