@@ -8,7 +8,8 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test policy.test.js tests/*.test.mjs"
+    "test": "node --test policy.test.js tests/*.test.mjs",
+    "check:public": "node .agents/skills/release/scripts/check-public-tree.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
