@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/Kucell/od-team-hub/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Kucell/od-team-hub/actions/workflows/ci.yml)
 
+English | [简体中文](README.zh-CN.md)
+
 Team collaboration console for [OpenDesign](https://github.com). od-team-hub adds members, roles, project permissions, device keys, a web design workspace, page history, component-level collaboration, review workflows, and a bridge that lets the browser drive a member's local CLI tools through MCP or SSH.
 
 ## Features
@@ -124,6 +126,7 @@ Tests cover policy rules and the backend: identity, authorization, path validati
 - [SECURITY.md](SECURITY.md) — security policy.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — contribution rules.
 - [AGENTS.md](AGENTS.md) — agent rules and project map.
+- [README.zh-CN.md](README.zh-CN.md) — 简体中文 README.
 
 ## License
 
