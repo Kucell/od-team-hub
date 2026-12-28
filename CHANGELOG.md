@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 
 - Simplified Chinese README (`README.zh-CN.md`).
+- Guarded working-draft synchronization through the team MCP. A save checks the file version, binding and review state together.
 
 ### Changed
 

@@ -29,6 +29,7 @@ export function teamMcp(uid,service,alive) {
   tool('list_projects','列出当前用户有权访问的项目及空间，1 查看，2 编辑。可按空间 ID 过滤。',{space:z.number().int().positive().optional()});
   tool('list_files','按明确的项目 ID 列出设计文本文件。',{project});
   tool('get_file','读取设计文件与用于后续更新的 version。',file);
+  tool('get_working_file','读取现有工作稿、文件版本和同步条件。用于提交前复查和写后回读。',file);
   tool('list_design_catalog','设计前先查询项目目录、已关联页面和待关联 HTML。按 capabilityId 选择二级分类，不按文件名推断。',{project});
   tool('set_design_catalog','仅所属团队负责人、管理员可配置经确认的模块和二级分类。expected 使用刚查询的 catalogRevision，首次为 null。',{project,...catalogFields});
   tool('associate_design_page','将已有 HTML 关联到项目二级目录，version 来自 get_file。调整已有归属须提供 expected=bindingRevision。返回 page.url。',{...file,version:componentFields.version,...associateFields});
@@ -37,6 +38,9 @@ export function teamMcp(uid,service,alive) {
   tool('submit_design_review','仅收到明确送审指令后提交。先核实页面和修订，提供主提案、提案修订与变更清单，回读 get_design_review 确认。',{project,...reviewFields});
   tool('create_artifact','创建新设计文件，不覆盖已有文件。模块设计页传 binding 自动关联目录并返回 page.url。协作 HTML 用独立且不嵌套的 <section data-od-component="Header">…</section> 等显式闭合容器。',{...file,content,binding:binding.optional()});
   tool('write_file','更新文件。version 必须来自 get_file，冲突后重新读取并合并。',{...file,content,version:z.string().regex(/^[a-f0-9]{64}$/)});
+  tool('save_working_file','增量同步一个现有工作稿。使用复查时的 version 和 workingContext.token。拒绝覆盖在途评审或已定稿的当前版本。',{
+    ...file,content,version:componentFields.version,expectedContext:componentFields.version
+  });
   const {component,lease,version,action}=componentFields;
   tool('list_components','列出 HTML 页面的组件、各自版本和锁状态。不同组件可以并行编辑。',file);
   tool('get_component','读取指定组件的内部 HTML 和独立版本号。',{...file,component});

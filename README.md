@@ -13,6 +13,7 @@ Team collaboration console for [OpenDesign](https://github.com). od-team-hub add
 - **Team design workspace** — open an HTML bundle from a project, switch pages, preview pages, edit components, lock components, and save.
 - **Version history** — inspect who changed what, compare snapshots, restore a page or a single component.
 - **Component collaboration** — split a page into named `data-od-component` sections and merge edits from different members server-side.
+- **Guarded draft sync** — recheck an existing working file with `get_working_file`, then pass its `version` and `workingContext.token` as `expectedContext` to `save_working_file`. Changed bindings, review state, and file versions require a fresh comparison. Pending and finalized current drafts are protected.
 - **Review workflow** — submit pages for review, record decisions, and keep a review history per design catalog entry.
 - **File management** — browse and search files, manage directories, upload controlled assets, soft-delete to trash (30 days), and audit every write.
 - **Interactive preview** — publish a versioned HTML bundle and serve it in a sandboxed frame to authorized members.

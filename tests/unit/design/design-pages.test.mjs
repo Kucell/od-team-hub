@@ -63,6 +63,75 @@ test('已有稿只修改关联，重复请求幂等，跨人修改要求明确�
   await editor('associate_design_page',{...args,expected:1},/^409/);
   assert.equal(fault.writes,1);
 });
+
+test('guarded working sync requires the same file, binding and review state at save time',async t=>{
+  const {as,owner,editor,viewer,binding,fault,store,space}=await start(t);
+  const {page,version}=await editor('create_artifact',{...file,binding,content});
+  const read=()=>editor('get_working_file',file);
+  const save=(draft,next)=>({...file,version:draft.version,expectedContext:draft.workingContext.token,content:next});
+  const before=await read();
+  assert.equal(before.workingContext.state,'draft');
+  await viewer('save_working_file',save(before,content+'!'),/^403/);
+  const alternate=await owner('associate_design_page',{...file,version,binding:{...binding,capabilityId:'M07-02'},expected:page.bindingRevision});
+  await editor('save_working_file',save(before,content+'!'),/^409/);
+
+  const draft=await read();
+  assert.equal(draft.version,before.version);
+  const id=page.pageId;
+  const {reviewId,digest}=await editor('submit_design_review',{
+    project,pageId:id,version:draft.version,bindingRevision:alternate.page.bindingRevision,catalogRevision:binding.catalogRevision,
+    ...proposal
+  });
+  await editor('save_working_file',save(draft,content+'!'),/^409/);
+  const pending=await read();
+  assert.equal(pending.workingContext.state,'pending');
+  await editor('save_working_file',save(pending,content+'!'),/^409/);
+  const review={project,pageId:id,reviewId,digest};
+  store.run("INSERT INTO memberships VALUES(?,1,'editor')",space);
+  const passed=await as(1)('reviewdecision',{...review,expectedEvent:0,decision:'pass',meeting});
+  const approved=await as(1)('reviewdecision',{...review,expectedEvent:passed.event,decision:'approve'});
+  const final=await read();
+  assert.equal(final.workingContext.state,'final');
+  await editor('save_working_file',save(final,content+'!'),/^409/);
+  await as(1)('setcatalog',{...config,expected:binding.catalogRevision,modules:{...config.modules,M07:'报警业务'}});
+  const relocated=await read();
+  assert.equal(relocated.workingContext.state,'final');
+  await editor('save_working_file',save(relocated,content+'!'),/^409/);
+  await as(1)('reviewdecision',{...review,expectedEvent:approved.event,decision:'revoke',reason:'修订'});
+
+  const revised=await read();
+  const saved=await editor('save_working_file',save(revised,content+'!'));
+  const confirmed=await read();
+  assert.equal(confirmed.version,saved.version);
+  assert.equal(confirmed.content,content+'!');
+  await editor('save_working_file',save(revised,content+'?'),/^409/);
+  assert.equal(fault.writes,2);
+  assert.equal(store.one('SELECT action FROM design_history WHERE project=? AND file=? ORDER BY id DESC LIMIT 1',project,path).action,'save_working_file');
+});
+
+test('changing catalog labels or binding does not clear sync protection on the same revision',async t=>{
+  const {editor,as,binding,store,space,fault}=await start(t);
+  store.run("INSERT INTO memberships VALUES(?,1,'editor')",space);
+  const {page,version}=await editor('create_artifact',{...file,binding,content});
+  const ref={project,pageId:page.pageId};
+  const submit={...ref,version,bindingRevision:page.bindingRevision,catalogRevision:binding.catalogRevision,...proposal};
+  await editor('submit_design_review',submit);
+  const {catalogRevision}=await as(1)('setcatalog',{...config,expected:binding.catalogRevision,
+    capabilities:{...config.capabilities,'M07-02':'历史记录'}});
+  const {page:moved}=await editor('associate_design_page',{...file,version,expected:page.bindingRevision,
+    binding:{...binding,catalogRevision,capabilityId:'M07-02'}});
+  const pending=await editor('get_working_file',file);
+  assert.equal(pending.version,version);
+  assert.equal(pending.workingContext.state,'pending');
+  const sync={...file,version,content:content+'!',expectedContext:pending.workingContext.token};
+  await editor('save_working_file',sync,/^409/);
+  assert.equal(fault.writes,1);
+  const {reviewId,digest}=await editor('submit_design_review',{...submit,catalogRevision,bindingRevision:moved.bindingRevision});
+  await as(1)('reviewdecision',{...ref,reviewId,digest,expectedEvent:0,decision:'return',meeting,reason:'按新目录修订'});
+  const revised=await editor('get_working_file',file);
+  assert.equal(revised.workingContext.state,'returned');
+  await editor('save_working_file',{...sync,expectedContext:revised.workingContext.token});
+});
 test('未知分类、过期目录和权限不足均在写入文件前拦截，写入失败无空页面',async t=>{
   const {owner,editor,binding,fault,files}=await start(t);
   await editor('set_design_catalog',config,/^403/);

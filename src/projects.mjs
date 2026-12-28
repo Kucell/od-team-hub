@@ -167,6 +167,10 @@ export function projectService(store,socket,root,options) {
   }
   async function call(uid,tool,args,alive=()=>true) {
     const {project:id,content,version}=args;
+    const action=tool;
+    const workingRead=tool==='get_working_file',workingSave=tool==='save_working_file';
+    if(workingRead)tool='get_file';
+    if(workingSave)tool='write_file';
     let file=args.path;
     const pageLookup=['get_design_page','submit_design_review','get_design_review','decide_review'].includes(tool);
     const pageAction=pageLookup||tool==='associate_design_page';
@@ -314,6 +318,13 @@ export function projectService(store,socket,root,options) {
       const history=html?historyFor(id,file):null;
       await guardPath(id,file);authorize();
       const read=()=>api(prefix+'/raw/'+file.split('/').map(encodeURIComponent).join('/'),undefined,true);
+      function workingContext(current){
+        const {catalogRevision}=html?pages.catalog(id):{catalogRevision:null};
+        const association=html?one('SELECT pageId,bindingRevision,unbound FROM design_pages WHERE project=? AND path=?',id,file):null;
+        const state=(association&&reviews.workingState(id,association.pageId,current))??(association?.unbound?'unbound':'draft');
+        const context={pageId:association?.pageId??null,bindingRevision:association?.bindingRevision??null,catalogRevision,state};
+        return {...context,token:hash(stable({project:id,path:file,...context})),locked:locks.forFile(fileKey).length>0};
+      }
       if(pageAction)return await serialized(id,async()=>{
         authorize();
         const text=await read();authorize();
@@ -334,7 +345,7 @@ export function projectService(store,socket,root,options) {
         const text=await read();authorize();
         const current=history?.reconcile(text);
         const digest=current?.version??hash(text);
-        if(tool!=='list_components'||args.known!==digest)audit(uid,tool,target);
+        if(tool!=='list_components'||args.known!==digest)audit(uid,action,target);
         if(tool==='history')return history.list(args.before);
         if(tool==='compare')return history.compare(args,current,text);
         if(componentTool){
@@ -347,7 +358,7 @@ export function projectService(store,socket,root,options) {
           return {path:file,version:digest,...(args.includePage&&args.known!==digest?{content:text}:{}),
             components:list.map(c=>({name:c.name,start:c.start,end:c.end,version:current.token(c),lock:locks.describe(fileKey,c.name)}))};
         }
-        return {path:file,version:digest,content:text};
+        return {path:file,version:digest,content:text,...(workingRead?{workingContext:workingContext(current)}:{})};
       });
       if(tool!=='lock_component'&&tool!=='restore')check(typeof content==='string'&&Buffer.byteLength(content)<=512*1024,400,'内容超过 512 KiB');
       return await serialized(id,async()=>{
@@ -362,6 +373,11 @@ export function projectService(store,socket,root,options) {
         catch(e){if(!creating||e.status!==404)throw e;}
         authorize();
         const current=history?.reconcile(previous);
+        if(workingSave){
+          const context=workingContext(current);
+          check(args.expectedContext===context.token,409,'目录关联或评审状态已更新，请重新复查');
+          check(!['pending','final'].includes(context.state),409,'在途评审或已定稿的当前版本不能通过同步覆盖');
+        }
         if(tool==='lock_component'){
           region(regions(previous),component);
           const result=locks.change(fileKey,uid,args,alive);
@@ -388,10 +404,10 @@ export function projectService(store,socket,root,options) {
         };
         if(previous===next)return result(current);
         authorize();
-        const op=history?.begin(current,previous,next,{uid,source:args.source||'MCP',component,action:tool,restoredFrom:restoring?args.id:null});
+        const op=history?.begin(current,previous,next,{uid,source:args.source||'MCP',component,action,restoredFrom:restoring?args.id:null});
         if(!history){
           if(!creating)run('INSERT INTO versions(at,uid,project,file,digest,content) VALUES(?,?,?,?,?,?)',Date.now(),uid,id,file,hash(previous),previous);
-          audit(uid,tool,target,'请求');
+          audit(uid,action,target,'请求');
         }
         let failure;
         try{
@@ -408,14 +424,14 @@ export function projectService(store,socket,root,options) {
         }
         if(history)history.confirm(op);
         else{
-          spaces.fileEvent(uid,id,tool,file);
-          audit(uid,tool,target);
+          spaces.fileEvent(uid,id,action,file);
+          audit(uid,action,target);
         }
         authorize();
         return result(history?.reconcile(saved));
       });
     }catch(e) {
-      audit(uid,tool,target,e.status===403?'拒绝':'失败');
+      audit(uid,action,target,e.status===403?'拒绝':'失败');
       throw e;
     }
   }

@@ -48,6 +48,13 @@ export function designReviews(store,pages,{origin=''}={}){
     const r=one('SELECT * FROM design_reviews WHERE project=? AND pageId=? ORDER BY id DESC LIMIT 1',project,pageId);
     return r&&same(r,page,head)?status(latest(r.id)?.action):'draft';
   }
+  function workingState(project,pageId,{head,version}){
+    // Keep the same file revision protected if only its catalog or binding changed.
+    const reviews=all(`SELECT (SELECT action FROM design_decisions WHERE reviewId=r.id ORDER BY id DESC LIMIT 1) action
+      FROM design_reviews r WHERE project=? AND pageId=? AND head=? AND version=? ORDER BY id DESC`,project,pageId,head,version);
+    if(reviews.some(review=>review.action==='approve'))return 'final';
+    return reviews.length?status(reviews[0].action):null;
+  }
   function read(uid,page,current){
     const {project,pageId,moduleId}=page;
     const canAssign=editor(uid,project)&&member(uid).role==='admin';
@@ -117,5 +124,5 @@ export function designReviews(store,pages,{origin=''}={}){
       return {reviewId,event,state:status(decision),number,digest,reviewUrl:url(page,digest)};
     });
   }
-  return {read,submit,decide,assign,summary};
+  return {read,submit,decide,assign,summary,workingState};
 }
