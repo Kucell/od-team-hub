@@ -1,3 +1,4 @@
+import {pageBytes} from './page-limits.mjs';
 import {readFileSync} from 'node:fs';
 import {join,extname} from 'node:path';
 import {isIP} from 'node:net';
@@ -110,7 +111,7 @@ export function createPreview(store,config,now=Date.now){
     prune();capacity(tickets,uid);capacity(sessions,uid);
     const {content,version}=await service.call(uid,'get_file',body,()=>authorize(tokenHash)===uid);
     authorize(tokenHash);
-    check(Buffer.byteLength(content)<=524288,413,'独立工作稿上限为 512 KiB');
+    check(Buffer.byteLength(content)<=pageBytes,413,'独立工作稿上限为 8 MiB');
     checkStandalone(content);
     if(embedded){
       // Authenticated management request only. Never hand the frame a credential.

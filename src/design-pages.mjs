@@ -1,3 +1,4 @@
+import {pageBytes} from './page-limits.mjs';
 import {randomUUID} from 'node:crypto';
 import {parse} from 'parse5';
 import {z} from 'zod';
@@ -169,7 +170,7 @@ export function designPages(store,{origin='',previewProject}={}){
     check(project===previewProject&&repo,409,'该项目尚未配置独立交互预览站');
     check(page.bindingRevision===args.bindingRevision&&page.catalogRevision===args.catalogRevision&&version===args.version,
       409,'目录或页面已更新，请核对最新版本');
-    check(Buffer.byteLength(text)<=524288,413,'单页评审上限为 512 KiB');
+    check(Buffer.byteLength(text)<=pageBytes,413,'单页评审上限为 8 MiB');
     checkStandalone(text);
     const meta=JSON.stringify({...page,url:undefined,previewUrl:undefined,version,proposal:args.proposal,proposalRevision:args.proposalRevision,changes:args.changes});
     const name='单页评审 · '+hash(meta).slice(0,24);

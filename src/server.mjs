@@ -1,3 +1,4 @@
+import {pageRequestBytes} from './page-limits.mjs';
 import https from 'node:https';
 import {readFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
@@ -117,6 +118,13 @@ const httpsServer=https.createServer({
     limit(peer,360);
     if(['register','login','password'].includes(action))limit('auth:'+peer,30);
     const token=/(?:^|; )__Host-team=([a-zA-Z0-9_-]{43})(?:;|$)/.exec(req.headers.cookie||'')?.[1]||'';
+    const pageActions=['editcomponent','newpage','studionew','studiowrite'];
+    if(pageActions.includes(action)){
+      // A page body can be tens of megabytes. Require a session before it is
+      // buffered so an unauthenticated caller cannot reserve that memory.
+      const session=token?store.one('SELECT uid FROM web WHERE token=? AND until>?',hash(token),Date.now()):null;
+      check(session,401,'请登录');
+    }
     if(preview&&action==='previewpublish'){
       preview.preflight(token);
       check(!publishing,429,'另一个交互版本正在上传');
@@ -126,7 +134,8 @@ const httpsServer=https.createServer({
     if(stream)body=await previewUpload(req);
     else{
       const chunks=[];let size=0;
-      const limitBytes=uploading?12*1024*1024:action==='uploadasset'?8*1024*1024:['editcomponent','newpage','studionew','studiowrite','localdesign','setcatalog','modelproxy'].includes(action)?1048576:16384;
+      const limitBytes=uploading?12*1024*1024:action==='uploadasset'?8*1024*1024:pageActions.includes(action)?pageRequestBytes:
+        ['localdesign','setcatalog','modelproxy'].includes(action)?1048576:16384;
       for await(const chunk of req){size+=chunk.length;check(size<=limitBytes,413,'请求过大');chunks.push(chunk);}
       try{body=JSON.parse(Buffer.concat(chunks));}catch{check(false,400,'无效请求');}
     }

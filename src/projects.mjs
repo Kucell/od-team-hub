@@ -1,3 +1,4 @@
+import {pageBytes,isPage} from './page-limits.mjs';
 import {designReviews} from './design-reviews.mjs';
 import {designPages} from './design-pages.mjs';
 import http from 'node:http';
@@ -7,7 +8,7 @@ import {join} from 'node:path';
 import {check,hash} from './store.mjs';
 import {componentLocks,regions,region,replaceRegion} from './components.mjs';
 import {revisionStore} from './revisions.mjs';
-import {fileManager,safePath} from './file-ops.mjs';
+import {fileManager,safePath,limits} from './file-ops.mjs';
 import {buildProjectContext} from './context-assembly.mjs';
 
 const projectId=/^[a-zA-Z0-9_-]{1,100}$/;
@@ -47,6 +48,7 @@ function request(socketPath,path,body,raw=false,options={}) {
 }
 export function listProjectFiles(socket,id,options){return request(socket,'/api/projects/'+id+'/files',undefined,false,options);}
 export function readProjectFile(socket,id,file,options={}){
+  if(isPage(file)&&options.maxBytes===undefined)options={...options,maxBytes:pageBytes};
   return request(socket,'/api/projects/'+id+'/raw/'+file.split('/').map(encodeURIComponent).join('/'),undefined,options.binary?'buffer':true,options);
 }
 function multipart(fields,file){
@@ -304,16 +306,17 @@ export function projectService(store,socket,root,options) {
         const paths=files.map(f=>f.path||f.name).filter(safeFile);
         if(tool==='list_files')return {files:paths};
         const catalog=pages.list(id,paths);
+        catalog.maxPageBytes=pageBytes;
         for(const page of catalog.pages)page.state=reviews.summary(page);
         return catalog;
       }
       if(pageLookup)file=pages.byId(id,args.pageId).path;
       check((pageAction||tool==='get_file'||writing||componentTool||historical)&&safeFile(file),400,'仅支持安全相对路径的设计文本文件');
-      const html=/\.html?$/i.test(file);
+      const html=isPage(file);
       check(!(componentTool||historical||pageAction||args.binding)||html,400,'仅 HTML 页面支持组件编辑和历史');
       const history=html?historyFor(id,file):null;
       await guardPath(id,file);authorize();
-      const read=()=>api(prefix+'/raw/'+file.split('/').map(encodeURIComponent).join('/'),undefined,true);
+      const read=()=>readProjectFile(socket,id,file);
       if(pageAction)return await serialized(id,async()=>{
         authorize();
         const text=await read();authorize();
@@ -349,7 +352,11 @@ export function projectService(store,socket,root,options) {
         }
         return {path:file,version:digest,content:text};
       });
-      if(tool!=='lock_component'&&tool!=='restore')check(typeof content==='string'&&Buffer.byteLength(content)<=512*1024,400,'内容超过 512 KiB');
+      if(tool!=='lock_component'&&tool!=='restore'){
+        check(typeof content==='string',400,'需要文本内容');
+        if(html)check(Buffer.byteLength(content)<=pageBytes,413,'页面超过 8 MiB');
+        else check(Buffer.byteLength(content)<=limits.text,400,'内容超过 512 KiB');
+      }
       return await serialized(id,async()=>{
         authorize();
         const creating=tool==='create_artifact';
@@ -379,7 +386,7 @@ export function projectService(store,socket,root,options) {
           check(creating?previous===undefined:(current?.version??hash(previous))===version,409,'目标已存在或版本已更新，请重新读取');
           if(html)regions(next);
         }
-        check(Buffer.byteLength(next)<=524288,413,'合并后页面超过 512 KiB');
+        if(html)check(Buffer.byteLength(next)<=pageBytes,413,'合并后页面超过 8 MiB');
         const result=state=>{
           const page=html&&(creating&&args.binding?pages.bind(uid,id,file,args):pages.byPath(id,file));
           return {path:file,...(page?{page}:{}),...(component?

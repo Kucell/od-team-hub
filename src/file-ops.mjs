@@ -1,3 +1,4 @@
+import {pageBytes,isPage} from './page-limits.mjs';
 import {check,hash} from './store.mjs';
 
 const segment=/^[\p{L}\p{N}_-][\p{L}\p{N} _.()-]{0,89}$/u;
@@ -231,7 +232,7 @@ export function fileManager({store,daemon,pages,reviews,locks,guardPath,serializ
     check(isText(path),413,'该文件为资产且 daemon 删除不可恢复，请联系管理员执行硬删除');
     const content=await daemon.readText(project,path);
     const bytes=Buffer.byteLength(content);
-    check(bytes<=limits.blob,413,'文件超过回收站上限（512 KiB），请联系管理员执行硬删除');
+    check(bytes<=(isPage(path)?pageBytes:limits.blob),413,'文件超过回收站上限，请联系管理员执行硬删除');
     const id=trash.put({project,path,digest:hash(content),bytes,deletedBy:uid,blob:Buffer.from(content)});
     try{await daemon.remove(project,path);}
     catch(e){trash.drop(id);throw e;}
@@ -281,7 +282,7 @@ export function fileManager({store,daemon,pages,reviews,locks,guardPath,serializ
   async function download(uid,project,path){
     check(store.level(uid,project)>=1,403,'项目权限不足');
     safePath(path,{kind:'any'});
-    const bytes=await daemon.readBinary(project,path,{maxBytes:4*1024*1024});
+    const bytes=await daemon.readBinary(project,path,{maxBytes:isPage(path)?pageBytes:4*1024*1024});
     audit(uid,'下载文件',project+'/'+path);
     return {body:bytes,type:contentType(path),filename:path.split('/').at(-1)};
   }

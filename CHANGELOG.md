@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Support HTML design pages up to 8 MiB across MCP, web editing, preview, and review.
+
 - Simplified Chinese README (`README.zh-CN.md`).
 
 ### Changed

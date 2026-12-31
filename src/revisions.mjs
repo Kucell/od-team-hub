@@ -1,3 +1,4 @@
+import {pageBytes} from './page-limits.mjs';
 import {check,hash} from './store.mjs';
 import {regions,region} from './components.mjs';
 
@@ -105,7 +106,7 @@ export function revisionStore(store){
     function compare(args,current,text){
       const row=get(args.id),base=args.base??row.prior;
       const before=base?get(base).content:'',after=row.content;
-      const eligible=Buffer.byteLength(after)<=524288&&inspectPage(after);
+      const eligible=Buffer.byteLength(after)<=pageBytes&&inspectPage(after);
       const now=inspectPage(text)||[];
       const components=eligible?eligible.filter(c=>now.some(n=>n.name===c.name&&text.slice(n.start,n.end)!==after.slice(c.start,c.end))).map(c=>c.name):[];
       const edits=Object.entries(JSON.parse(row.clocks||'{}'));
@@ -121,7 +122,7 @@ export function revisionStore(store){
     function restore(args,current){
       check(current.head===args.head&&current.version===args.version,409,'当前页有新提交，请重新对比');
       const {content}=get(args.id);
-      check(Buffer.byteLength(content)<=524288,413,'超出限制的历史稿只可查看');
+      check(Buffer.byteLength(content)<=pageBytes,413,'超出限制的历史稿只可查看');
       const list=regions(content);
       if(!args.component)return content;
       const c=region(list,args.component);

@@ -31,6 +31,39 @@ async function start(t){
   return {...f,owner,editor,viewer,binding};
 }
 
+test('large HTML round-trips through MCP, web edits and review snapshots',async t=>{
+  const {as,editor,viewer,binding,store}=await start(t);
+  const {maxPageBytes}=await viewer('list_design_catalog',{project});
+  assert.equal(maxPageBytes,8*1024*1024);
+  assert.equal((await as(4)('designcatalog',{project})).maxPageBytes,maxPageBytes);
+  const html='<main data-od-component="Body">A</main>'+' '.repeat(3*1024*1024);
+  const {page,version}=await editor('create_artifact',{...file,binding,content:html});
+  const {pageId,bindingRevision,catalogRevision,routeKey}=page;
+  const current=await as(4)('pageinfo',file);
+  assert.equal(current.content===html,true);
+  await as(3)('editcomponent',{...file,component:'Body',version:current.components[0].version,content:'B'});
+  const updated=await viewer('get_file',file);
+  assert.equal(updated.content===html.replace('>A<','>B<'),true);
+  await editor('write_file',{...file,version,content:html},/^409/);
+  const review=await editor('submit_design_review',{project,pageId,bindingRevision,catalogRevision,...proposal,version:updated.version});
+  const repo=previewStore(store);
+  assert.equal(repo.read(project,review.digest,'interactive/'+routeKey).toString()===updated.content,true);
+  assert.equal(repo.list(project).active,null);
+});
+
+test('HTML size uses UTF-8 bytes and leaves other text limits unchanged',async t=>{
+  const {as,editor,viewer,fault,service}=await start(t);
+  const html='界'.repeat(Math.floor(8*1024*1024/3))+'xx';
+  await editor('create_artifact',{...file,content:html+'x'},/^413/);
+  await editor('create_artifact',{project,path:'notes.md',content:'x'.repeat(524289)},/^400/);
+  assert.equal(fault.writes,0);
+  const {version}=await as(3)('newpage',{...file,content:html});
+  assert.equal((await viewer('get_file',file)).content===html,true);
+  assert.equal((await service.call(4,'download_file',file,()=>true)).body.toString()===html,true);
+  await viewer('write_file',{...file,version,content:html},/^403/);
+  assert.equal(fault.writes,1);
+});
+
 test('MCP 新建即关联，网页和另一账号读回同一项目目录、文件和稳定链接',async t=>{
   const {as,editor,viewer,binding,make,store}=await start(t);
   const made=await editor('create_artifact',{...file,binding,content});
