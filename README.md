@@ -8,6 +8,8 @@ Team collaboration console for [OpenDesign](https://github.com). od-team-hub add
 
 ## Features
 
+- **Large HTML pages** — HTML and HTM pages support up to 8 MiB of UTF-8 content, including edits, history and standalone reviews. Read `maxPageBytes` from `list_design_catalog` before uploading. Older servers without this field use 512 KiB. Other text writes remain limited to 512 KiB. Web and MCP page requests allow 48 MiB plus 64 KiB, which covers the worst-case JSON escaping of an accepted page. The upstream file service must accept the encoded request, and an MCP client must raise its stdio read buffer above the SDK default of 10 MiB. Use interactive bundles for external dependencies.
+
 - **Accounts and teams** — invite-based registration with viewer, designer, and admin roles, plus separate team and project permissions.
 - **Projects** — shared or restricted projects with per-member access control.
 - **Team design workspace** — open an HTML bundle from a project, switch pages, preview pages, edit components, lock components, and save.

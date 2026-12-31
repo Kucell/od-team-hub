@@ -1,3 +1,4 @@
+import {pageBytes} from './page-limits.mjs';
 import {assignmentFields,decisionFields} from './design-reviews.mjs';
 import {binding,catalogFields,associateFields,pageId,reviewFields} from './design-pages.mjs';
 import {z} from 'zod';
@@ -35,10 +36,10 @@ const schema={
   history:{...htmlFile,before:revision.optional()},
   compare:{...htmlFile,id:revision,base:revision.optional()},
   restore:{...htmlFile,id:revision,version,head:id,component:component.optional()},
-  studionew:{...htmlFile,content:z.string().max(524288)},
-  studiowrite:{...htmlFile,version,content:z.string().max(524288)},
-  pageinfo:{...htmlFile,known:version.optional()},newpage:{...htmlFile,content:z.string().max(524288),binding:binding.optional()},
-  editcomponent:{...htmlFile,component,version,content:z.string().max(524288),lease:lease.optional()},
+  studionew:{...htmlFile,content:z.string().max(pageBytes)},
+  studiowrite:{...htmlFile,version,content:z.string().max(pageBytes)},
+  pageinfo:{...htmlFile,known:version.optional()},newpage:{...htmlFile,content:z.string().max(pageBytes),binding:binding.optional()},
+  editcomponent:{...htmlFile,component,version,content:z.string().max(pageBytes),lease:lease.optional()},
   componentlock:{...htmlFile,component,action:lockAction,lease:lease.optional()},
   ...workspaceSchemas,
   login:{email,password:pass},register:{code,password:pass},logout:{},state:{},password:{old:pass,password:pass},

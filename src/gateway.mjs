@@ -1,3 +1,4 @@
+import {pageBytes,pageRequestBytes} from './page-limits.mjs';
 import {binding,catalogFields,associateFields,pageId,reviewFields} from './design-pages.mjs';
 import ssh2 from 'ssh2';
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -11,7 +12,7 @@ export function teamMcp(uid,service,alive) {
   const mcp=new McpServer({name:'open-design-team',version:'1.0.0'});
   const project=z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/);
   const file={project,path:z.string().min(1).max(220)};
-  const content=z.string().max(524288);
+  const content=z.string().max(pageBytes);
   let inflight=0;
   const tool=(name,description,inputSchema)=>{
     mcp.registerTool(name,{description,inputSchema},async(args)=>{
@@ -35,7 +36,7 @@ export function teamMcp(uid,service,alive) {
   tool('get_design_page','按稳定 pageId 回读当前目录、源文件路径、版本和协作 URL。',{project,pageId});
   tool('get_design_review','读取单页审核记录、当前修订状态和定稿版本。审批只在团队站办理。',{project,pageId});
   tool('submit_design_review','仅收到明确送审指令后提交。先核实页面和修订，提供主提案、提案修订与变更清单，回读 get_design_review 确认。',{project,...reviewFields});
-  tool('create_artifact','创建新设计文件，不覆盖已有文件。模块设计页传 binding 自动关联目录并返回 page.url。协作 HTML 用独立且不嵌套的 <section data-od-component="Header">…</section> 等显式闭合容器。',{...file,content,binding:binding.optional()});
+  tool('create_artifact','HTML 上限 8 MiB，其他文本 512 KiB。创建新设计文件，不覆盖已有文件。模块设计页传 binding 自动关联目录并返回 page.url。协作 HTML 用独立且不嵌套的 <section data-od-component="Header">…</section> 等显式闭合容器。',{...file,content,binding:binding.optional()});
   tool('write_file','更新文件。version 必须来自 get_file，冲突后重新读取并合并。',{...file,content,version:z.string().regex(/^[a-f0-9]{64}$/)});
   const {component,lease,version,action}=componentFields;
   tool('list_components','列出 HTML 页面的组件、各自版本和锁状态。不同组件可以并行编辑。',file);
@@ -58,7 +59,7 @@ export function teamMcp(uid,service,alive) {
 }
 function mcpSession(stream,uid,service,alive) {
   const mcp=teamMcp(uid,service,alive);
-  const transport=new StdioServerTransport(stream,stream,{maxBufferSize:1024*1024});
+  const transport=new StdioServerTransport(stream,stream,{maxBufferSize:pageRequestBytes});
   stream.once('close',()=>mcp.close().catch(()=>{}));
   mcp.connect(transport).catch(()=>stream.destroy());
 }

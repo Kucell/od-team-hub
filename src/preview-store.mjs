@@ -1,9 +1,10 @@
+import {pageBytes as maxFileBytes} from './page-limits.mjs';
 import {posix} from 'node:path';
 import {check,hash} from './store.mjs';
 
 const entry = 'index.html';
 const maxFiles = 1000;
-const maxFileBytes = 8 * 1024 * 1024;
+
 const maxPackageBytes = 128 * 1024 * 1024;
 const html = new Set(['.html', '.htm']);
 const extensions = new Set([...html, '.css', '.js', '.mjs', '.json', '.md', '.png', '.jpg', '.jpeg', '.gif',

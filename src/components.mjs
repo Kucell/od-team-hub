@@ -1,3 +1,4 @@
+import {pageBytes} from './page-limits.mjs';
 import {parse} from 'parse5';
 import {z} from 'zod';
 import {check,hash,secret} from './store.mjs';
@@ -14,7 +15,7 @@ const htmlNS='http://www.w3.org/1999/xhtml';
 // Keep the original bytes outside the editable region, including whitespace and inline resources.
 export function regions(html){
   if(!/data-od-component/i.test(html))return [];
-  check(Buffer.byteLength(html)<=524288,413,'协作页不能超过 512 KiB');
+  check(Buffer.byteLength(html)<=pageBytes,413,'协作页不能超过 8 MiB');
   let duplicate=false;
   const root=parse(html,{sourceCodeLocationInfo:true,onParseError:e=>{
     if(e.code==='duplicate-attribute')duplicate=true;

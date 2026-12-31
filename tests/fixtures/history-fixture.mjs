@@ -21,6 +21,7 @@ export async function fixture(options){
       return res.end(content);
     }
     if(req.method==='POST'){
+      req.setEncoding('utf8');
       let raw='';for await(const c of req)raw+=c;
       const {name,content}=JSON.parse(raw);
       fault.writes++;
